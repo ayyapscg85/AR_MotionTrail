@@ -22,9 +22,9 @@ import maya.api.OpenMayaAnim as oma
 from maya.api.OpenMaya import MMatrix, MPoint
 
 try:
-    from PySide2 import QtCore
-except ImportError:
     from PySide6 import QtCore
+except ImportError:
+    from PySide2 import QtCore
 
 _ACTIVE_TRAIL_UI = globals().get("_ACTIVE_TRAIL_UI")
 
@@ -1355,9 +1355,11 @@ class ARMotionTrail(object):
                     cmds.scriptJob(kill=job_id, force=True)
                 except RuntimeError:
                     cmds.evalDeferred(
-                        f"import maya.cmds as cmds\n"
-                        f"if cmds.scriptJob(exists={job_id}): cmds.scriptJob(kill={job_id}, force=True)"
+                        lambda jid=job_id: cmds.scriptJob(kill=jid, force=True)
+                        if cmds.scriptJob(exists=jid)
+                        else None
                     )
+
 
     def delete_trail_geometry(self, keep_trackers=False):
         self.remove_callbacks()
